@@ -1,30 +1,21 @@
-// Helper function to calculate duration dynamically from a start date
-export const getDuration = (startDateStr) => {
-  const start = new Date(startDateStr)
-  const now = new Date()
-  const diffMonths = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth()) + 1
-  const months = Math.max(1, diffMonths)
-  return `${months} mo${months > 1 ? 's' : ''}`
-}
-
 export const personalInfo = {
   name: "Yash Pokiya",
   wordmark: "YP.",
-  title: "Full Stack MERN & Database Engineering Intern",
+  title: "Full Stack Developer",
   subtitle: "Full Stack MERN Developer from Surat, India | React, Node.js, Express, MongoDB, MySQL, PostgreSQL",
   email: "yashpokiya44@gmail.com",
   location: "Surat, Gujarat, India",
-  status: "Intern at Settings Infotech",
-  statusLabel: "Intern at Settings Infotech",
+  company: "Settings Infotech",
+  statusLabel: "Working at Settings Infotech",
   photoUrl: "https://res.cloudinary.com/dsncsvgfm/image/upload/v1777291481/WhatsApp_Image_2026-04-27_at_5.34.22_PM_rq7rwn.jpg",
-  resumeUrl: "https://res.cloudinary.com/dsncsvgfm/image/upload/v1777291664/Yash_Pokiya_-_Resume_xu6swi.pdf",
+  resumeUrl: "/resume/Yash-Pokiya-Resume.pdf",
   githubUrl: "https://github.com/yash-pokiya",
   linkedinUrl: "https://www.linkedin.com/in/yash-pokiyaone8/",
   web3FormsKey: "57db2962-2d44-406f-9dac-b6f6023ccf8f"
 }
 
 export const heroData = {
-  roleTag: "YASH POKIYA // FULL STACK MERN & DATABASE INTERN",
+  roleTag: `${personalInfo.name} // ${personalInfo.title}`,
   titleLine1: "TURNING CODE",
   titleLine2: "INTO EXPERIENCE.",
   statement: "I build digital products prioritizing performance, elegance, and logical integrity.",
@@ -32,7 +23,7 @@ export const heroData = {
   systemStatus: "ONLINE // ACTIVE",
   focus: "MERN & Relational DBs",
   focusProgress: 85,
-  targetPosition: "Intern at Settings Infotech",
+  targetPosition: `${personalInfo.title} at ${personalInfo.company}`,
   targetLocation: "SURAT, IN // REMOTE",
   highlights: [
     { id: "01", title: "Logic Architecture" },
@@ -45,8 +36,8 @@ export const heroData = {
 export const aboutData = {
   headerTag: "§02 // IDENTITY SPEC",
   title: "About Yash Pokiya",
-  subTitle: "Yash Pokiya is a Full Stack MERN & Database Intern based in Surat, Gujarat, India. Bridging practical client specs with structured logic.",
-  dossier: "I am Yash Pokiya, a motivated SY BCA student and MERN, MySQL & PostgreSQL Databases Intern at Settings Infotech in Surat, India. I specialize in building responsive React applications, robust Node.js/Express APIs, and scalable MongoDB, MySQL, and PostgreSQL database architectures.",
+  subTitle: "Yash Pokiya is a Full Stack Developer at Settings Infotech in Surat, Gujarat, India.",
+  dossier: "I'm Yash Pokiya, a second-year BCA student based in Surat, India. After a six-month internship at Settings Infotech, I joined the team as a Full Stack Developer in December 2026. I build responsive React applications and Node.js APIs with Express, MongoDB, MySQL, and PostgreSQL.",
   traits: ["Quick Learner", "Team Player", "Logic Builder", "Problem Solver"],
   currentFocus: "Backend Logic & Database Architectures",
   currentFocusSub: "Node.js, Express, MongoDB, MySQL & PostgreSQL",
@@ -55,7 +46,7 @@ export const aboutData = {
     { label: "PHILOSOPHY", val: "Clean Architecture" },
     { label: "ROUTINE", val: "Continuous Logic" },
     { label: "DEPLOYMENT", val: "Surat // Global" },
-    { label: "STATUS", val: "Intern at Settings Infotech" }
+    { label: "CURRENT ROLE", val: heroData.targetPosition }
   ]
 }
 
@@ -85,18 +76,21 @@ export const servicesData = [
 export const projectsData = [
   {
     id: "01",
-    title: "NestlyLiving",
-    category: "REAL ESTATE ECOSYSTEM",
-    description: "A comprehensive platform for renting and buying properties with advanced filtering and seamless property management.",
-    link: "https://nestlyliving.vercel.app/",
+    title: "RoopRangita",
+    category: "IMITATION JEWELLERY STORE",
+    description: "A MERN jewellery store with Razorpay for online payments and Shadowfax 360 for delivery.",
+    link: "https://rooprangitaog.vercel.app/",
     github: "https://github.com/yash-pokiya",
-    image: "https://res.cloudinary.com/dsncsvgfm/image/upload/v1777294104/Screenshot_2026-04-27_181734_lqfk3t.png",
-    imageAlt: "NestlyLiving Real Estate Platform by Yash Pokiya - Full Stack MERN Developer using React, Node.js, Express, and MongoDB",
-    tech: ["React", "Node.js", "Express.js", "MongoDB"],
+    image: "/projects/rooprangita.jpg",
+    imageWidth: 1240,
+    imageHeight: 900,
+    mobileImage: "/projects/rooprangita-mobile.jpg",
+    imageAlt: "RoopRangita homepage featuring the new season gold-plated jewellery collection",
+    tech: ["MongoDB", "Express.js", "React", "Node.js", "Razorpay", "Shadowfax 360"],
     caseStudy: {
-      challenge: "Managing complex property filtering and search operations efficiently.",
-      logic: "Optimized MERN architecture with MongoDB indexed queries and Express controllers.",
-      results: "Sub-500ms search query response and 100% mobile responsiveness."
+      challenge: "Connect jewellery browsing, checkout and delivery in one shopping experience.",
+      logic: "Built the storefront with React, Node.js, Express.js and MongoDB. Integrated Razorpay for payments and Shadowfax 360 for shipping.",
+      results: "Shoppers can browse collections, add pieces to their bag and pay online. The store manages deliveries through Shadowfax 360."
     }
   },
   {
@@ -107,6 +101,8 @@ export const projectsData = [
     link: "https://www.caratior.com/",
     github: "https://github.com/yash-pokiya",
     image: "https://res.cloudinary.com/dsncsvgfm/image/upload/v1777294180/Screenshot_2026-04-27_181920_cjwkae.png",
+    imageWidth: 1919,
+    imageHeight: 1046,
     imageAlt: "Caratior Luxury Jewellery E-commerce by Yash Pokiya - React and Node.js Developer featuring multi-currency sync",
     tech: ["MERN Stack", "Redux Toolkit", "JWT"],
     caseStudy: {
@@ -123,6 +119,8 @@ export const projectsData = [
     link: "https://cyphervault.vercel.app/",
     github: "https://github.com/yash-pokiya",
     image: "https://res.cloudinary.com/dsncsvgfm/image/upload/v1784731266/Screenshot_2026-07-22_200949_pqzibn.png",
+    imageWidth: 1917,
+    imageHeight: 1050,
     imageAlt: "CYPHER Zero-Knowledge Encrypted Photo Vault by Yash Pokiya",
     tech: ["React", "Node.js", "Express", "MongoDB", "Cloudinary"],
     caseStudy: {
@@ -135,61 +133,55 @@ export const projectsData = [
 
 export const skillsData = [
   {
+    title: "Programming Languages",
+    skills: ["JavaScript", "TypeScript", "HTML5", "CSS3", "SQL"]
+  },
+  {
     title: "Frontend Development",
-    skills: [
-      { name: "HTML5 / CSS3", level: 95 },
-      { name: "JavaScript (ES6+)", level: 85 },
-      { name: "Tailwind CSS", level: 90 },
-      { name: "Bootstrap 5", level: 90 },
-      { name: "React.js", level: 80 },
-      { name: "Redux Toolkit", level: 80 }
-    ]
+    skills: ["React.js", "Next.js", "Redux", "Redux Toolkit", "Tailwind CSS", "Bootstrap", "Responsive Web Design"]
   },
   {
-    title: "Backend Engineering",
-    skills: [
-      { name: "Node.js", level: 75 },
-      { name: "Express.js", level: 75 },
-      { name: "RESTful APIs", level: 82 }
-    ]
+    title: "Backend Development",
+    skills: ["Node.js", "Express.js", "REST API Development", "CRUD Operations", "JWT Authentication", "API Integration"]
   },
   {
-    title: "Database Systems",
-    skills: [
-      { name: "MongoDB", level: 80 },
-      { name: "MongoDB Compass", level: 85 },
-      { name: "MySQL", level: 75 },
-      { name: "PostgreSQL [YASH: confirm %]", level: 70 }
-    ]
+    title: "Databases",
+    skills: ["MongoDB", "MySQL", "PostgreSQL"]
   },
   {
-    title: "Tools & Workflow",
-    skills: [
-      { name: "Git & GitHub", level: 98 },
-      { name: "VS Code", level: 95 },
-      { name: "Postman", level: 88 },
-      { name: "Vercel / Netlify", level: 85 }
-    ]
+    title: "DevOps & Cloud",
+    skills: ["Docker", "Linux", "Ubuntu", "Linux CLI", "Containerization", "AWS"]
   },
   {
-    title: "Logic & Architecture",
-    skills: [
-      { name: "C Language (Logic Building)", level: 90 },
-      { name: "System Architecture", level: 90 }
-    ]
+    title: "Version Control & Deployment",
+    skills: ["Git", "GitHub", "Vercel"]
+  },
+  {
+    title: "Development Tools",
+    skills: ["VS Code", "Postman", "Thunder Client", "OpenAI Codex", "Google Antigravity"]
   }
 ]
 
 export const experienceData = {
   entries: [
     {
+      id: "03",
+      role: personalInfo.title,
+      company: personalInfo.company,
+      location: personalInfo.location,
+      period: "December 2026 — Present",
+      status: "CURRENT ROLE",
+      description: "After completing my six-month internship at Settings Infotech, I continued with the team as a Full Stack Developer.",
+      tech: ["Frontend Development", "Backend Development"]
+    },
+    {
       id: "01",
       role: "MERN, MySQL & PostgreSQL Databases Intern",
       company: "Settings Infotech",
       location: "Surat, Gujarat, India",
-      period: `June 2026 — Present · ${getDuration("2026-06-01")}`,
-      status: "CURRENT INTERNSHIP",
-      description: "Developing scalable MERN applications, creating REST APIs with JWT authentication, building reusable React components, and working with MySQL and PostgreSQL alongside MongoDB for relational and non-relational database needs.",
+      period: "June 2026 — November 2026 · 6 months",
+      status: "COMPLETED INTERNSHIP",
+      description: "Built reusable React components and REST APIs with JWT authentication. Worked with MongoDB, MySQL, and PostgreSQL to store and query application data.",
       tech: ["React.js", "Node.js", "Express.js", "MongoDB", "MySQL", "PostgreSQL", "REST APIs"]
     },
     {

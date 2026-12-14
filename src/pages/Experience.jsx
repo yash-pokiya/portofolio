@@ -14,12 +14,12 @@ const Experience = () => {
             Professional History
           </h1>
           <p className="text-sm font-medium text-[var(--ink-soft)] uppercase tracking-wider">
-            Deployment logs: 02 Technical Deployments Logged. Full-Stack Web Development and Production Application Logic.
+            {personalInfo.title} at {personalInfo.company}
           </p>
         </div>
       </section>
 
-      {/* CHRONOLOGICAL TIMELINE (2 ENTRIES) */}
+      {/* CHRONOLOGICAL TIMELINE */}
       <div className="relative pl-6 md:pl-8 border-l border-[var(--line)] space-y-12 my-8">
         {experienceData.entries.map((entry, idx) => {
           const isCurrent = idx === 0

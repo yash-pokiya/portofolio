@@ -4,6 +4,7 @@ import { Github, ArrowUpRight, X } from 'lucide-react'
 import { projectsData } from '../data/portfolioData'
 import TerminalWindow from '../components/TerminalWindow'
 
+
 const Projects = () => {
   const [activeProject, setActiveProject] = useState(null)
 
@@ -56,15 +57,22 @@ const Projects = () => {
               <div className={`flex flex-col ${isReverse ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-stretch`}>
                 
                 {/* INTERFACE PREVIEW PANEL */}
-                <div className={`lg:w-1/2 relative bg-[var(--paper)] min-h-[340px] md:min-h-[400px] overflow-hidden border-b lg:border-b-0 ${
+                <div className={`lg:w-1/2 relative bg-[var(--paper)] min-h-[340px] md:min-h-[400px] overflow-hidden border-b lg:border-b-0 ${project.mobileImage ? 'max-[521px]:h-[520px]' : ''} ${
                   isReverse ? 'lg:border-l border-[var(--line)]' : 'lg:border-r border-[var(--line)]'
                 }`}>
-                  <img 
-                    src={project.image} 
-                    alt={project.imageAlt || `${project.title} by Yash Pokiya - Full Stack MERN Developer using ${project.tech.join(', ')}`} 
-                    className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" 
-                  />
-                  <div className="absolute top-4 left-4 bg-[var(--paper-raised)]/95 border border-[var(--line)] px-3 py-1 rounded-sm shadow-xs">
+                  <picture className="block h-full">
+                    {project.mobileImage && <source media="(max-width: 520px)" srcSet={project.mobileImage} />}
+                    <img
+                      src={project.image}
+                      width={project.imageWidth}
+                      height={project.imageHeight}
+                      alt={project.imageAlt || project.title}
+                      className={`w-full h-full transition-transform duration-700 group-hover:scale-[1.03] ${
+                        project.mobileImage ? 'object-contain absolute inset-0' : 'object-cover object-top'
+                      }`}
+                    />
+                  </picture>
+                  <div className={`absolute left-4 bg-[var(--paper-raised)]/95 border border-[var(--line)] px-3 py-1 rounded-sm shadow-xs ${project.mobileImage ? 'bottom-4' : 'top-4'}`}>
                     <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--ink)]">
                       FIG 3.{idx + 1} // INTERFACE
                     </span>
@@ -126,10 +134,10 @@ const Projects = () => {
         })}
       </div>
 
-      {/* CASE STUDY MODAL */}
+      {/* TECHNICAL DOSSIER MODAL */}
       <AnimatePresence>
         {activeProject && activeProject.caseStudy && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -142,11 +150,11 @@ const Projects = () => {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-3xl instrument-card bg-[var(--paper-raised)] p-8 md:p-12 z-10 space-y-8"
+              className="relative w-full max-w-3xl max-h-[90dvh] overflow-y-auto instrument-card bg-[var(--paper-raised)] p-6 md:p-12 z-10 space-y-8"
             >
               <div className="flex justify-between items-start pb-6 border-b border-[var(--line)]">
                 <div>
-                  <span className="mono-label text-[var(--signal)]">TECHNICAL DOSSIER</span>
+                  <span className="mono-label text-[var(--signal)]">CASE STUDY</span>
                   <h3 className="font-display text-3xl font-bold uppercase text-[var(--ink)] mt-1">
                     {activeProject.title}
                   </h3>
@@ -186,7 +194,7 @@ const Projects = () => {
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-[var(--line)] flex justify-end gap-4">
+              <div className="pt-6 border-t border-[var(--line)] flex flex-wrap justify-end gap-4">
                 <motion.button 
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}

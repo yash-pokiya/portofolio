@@ -13,11 +13,9 @@ const SECTION_IDS = [
 
 export const useActiveSection = () => {
   const [activeSection, setActiveSection] = useState('home')
-  const [scrolledPastHeader, setScrolledPastHeader] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolledPastHeader(window.scrollY > 80)
 
       const current = SECTION_IDS.find(section => {
         const element = document.getElementById(section)
@@ -27,7 +25,7 @@ export const useActiveSection = () => {
         }
         return false
       })
-      if (current) setActiveSection(current)
+      setActiveSection(current ?? 'home')
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -42,7 +40,7 @@ export const useActiveSection = () => {
       const bodyRect = document.body.getBoundingClientRect().top
       const elementRect = element.getBoundingClientRect().top
       const elementPosition = elementRect - bodyRect
-      const offsetPosition = elementPosition - offset
+      const offsetPosition = id === 'home' ? 0 : elementPosition - offset
 
       window.scrollTo({
         top: offsetPosition,
@@ -51,5 +49,5 @@ export const useActiveSection = () => {
     }
   }
 
-  return { activeSection, scrolledPastHeader, scrollToSection }
+  return { activeSection, scrollToSection }
 }

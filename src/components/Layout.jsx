@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
-import { Menu, X, ArrowUpRight } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useRef, useEffect } from 'react'
+import { Menu, X, ArrowUpRight, Mail, MapPin, Github, Linkedin, FileText } from 'lucide-react'
+import { motion as Motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { personalInfo } from '../data/portfolioData'
 import ScrollRuler from './ScrollRuler'
 import { useActiveSection } from '../hooks/useActiveSection'
 
@@ -15,193 +16,155 @@ const navItems = [
   { name: 'Contact', path: 'contact', code: '08' },
 ]
 
+const sectionLinks = navItems.filter(item => item.path !== 'contact')
+
 const Layout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const { activeSection, scrolledPastHeader, scrollToSection } = useActiveSection()
+  const { activeSection, scrollToSection } = useActiveSection()
 
   const handleNavClick = (path) => {
     scrollToSection(path)
     setIsMenuOpen(false)
   }
 
-  // Get active item index & display name
-  const activeIndex = navItems.findIndex((item) => item.path === activeSection)
-  const currentNavItem = navItems[activeIndex !== -1 ? activeIndex : 0]
-  const formattedCode = `§${(activeIndex !== -1 ? activeIndex + 1 : 1).toString().padStart(2, '0')}`
+  const menuButton = useRef(null)
+  const headerRef = useRef(null)
+  useEffect(() => {
+    if (!isMenuOpen) return
+    const closeOutside = event => {
+      if (!headerRef.current?.contains(event.target)) setIsMenuOpen(false)
+    }
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    const closeMenu = () => setIsMenuOpen(false)
+    desktop.addEventListener('change', closeMenu)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      desktop.removeEventListener('change', closeMenu)
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
+  }, [isMenuOpen])
+
+  const reducedMotion = useReducedMotion()
 
   return (
     <div className="min-h-screen relative font-body bg-[var(--paper)] text-[var(--ink)]">
-      {/* SCROLL RULER GAUGE */}
-      <ScrollRuler activeSection={activeSection} scrollToSection={scrollToSection} />
-
-      {/* TIMELESS EDITORIAL ARCHITECTURAL HEADER */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-[100] bg-[var(--paper)]/95 backdrop-blur-md border-b border-[var(--line)] transition-all duration-300 ${
-          scrolledPastHeader ? 'py-3' : 'py-5'
-        }`}
+      <header ref={headerRef}
+        className="contents font-mono"
+        onKeyDown={event => {
+          if (event.key === 'Escape' && isMenuOpen) {
+            setIsMenuOpen(false)
+            menuButton.current?.focus()
+          }
+        }}
       >
-        <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
-          
-          {/* LEFT: LOGO & RESTORED EDITORIAL SECTION READOUT */}
-          <div className="flex items-center">
-            <button 
-              onClick={() => handleNavClick('home')} 
-              className="font-display font-black text-2xl tracking-tighter text-[var(--ink)] leading-none text-left hover:opacity-80 transition-opacity"
-              aria-label="Navigate to top"
-            >
-              YP<span className="text-[var(--signal)]">.</span>
-            </button>
+        <div className="masthead-brand">
+          <button
+            onClick={() => handleNavClick('home')}
+            className="flex flex-col items-center gap-2"
+            aria-label="Yash Pokiya, back to top"
+          >
+            <span className="font-display font-bold text-[clamp(42px,3.75vw,48px)] tracking-[-0.075em] leading-none">YP<span className="text-[var(--signal)]">.</span></span>
+            <span className="flex items-center text-[14px] font-medium leading-none">
+              <span className="text-[var(--signal)]">~/</span>portfolio
+              <span aria-hidden="true" className="ml-2 h-[1.05em] w-[0.5em] bg-[var(--signal)] motion-safe:animate-pulse" />
+            </span>
+          </button>
+        </div>
 
-            {/* VERTICAL DIVIDER */}
-            <span className="w-[1px] h-4 bg-[var(--line)] mx-3.5 md:mx-5 shrink-0" />
-
-            {/* RESTORED EDITORIAL ACTIVE SECTION READOUT */}
-            <div className="relative h-6 flex items-center overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentNavItem.path}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--signal)] flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <span className="text-[var(--ink-soft)] font-normal text-[11px]">{formattedCode} —</span>
-                  <span>{currentNavItem.name}</span>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* CENTER: CENTERED NAV LINKS WITH GENEROUS SPACING (>=1024px) */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 select-none">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.path
-              return (
+        <div className="sticky top-0 z-[100] bg-[var(--paper)]">
+          <ScrollRuler activeSection={activeSection} scrollToSection={scrollToSection} />
+          <div className="masthead-nav">
+            <nav aria-label="Main navigation" className="hidden lg:flex flex-1 items-center justify-between">
+              {sectionLinks.map(item => (
                 <button
                   key={item.path}
+                  aria-current={activeSection === item.path ? 'location' : undefined}
                   onClick={() => handleNavClick(item.path)}
-                  className={`relative font-mono text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors py-1 ${
-                    isActive ? 'text-[var(--signal)] font-bold' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
-                  }`}
+                  className="masthead-tab relative isolate flex flex-col items-start justify-center gap-1 transition-colors hover:text-[var(--signal)] aria-[current=location]:text-[var(--signal)]"
                 >
-                  <span>{item.name}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="editorial-active-underline"
-                      className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[var(--signal)]"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  {activeSection === item.path && (
+                    <Motion.span
+                      aria-hidden="true"
+                      layoutId="section-tab"
+                      className="absolute inset-0 -z-10 rounded-[0.6em] bg-[var(--signal-soft)] [clip-path:polygon(0_10px,10px_0,100%_0,100%_100%,0_100%)]"
+                      transition={{ duration: reducedMotion ? 0 : 0.22, ease: 'easeOut' }}
                     />
                   )}
+                  <span aria-hidden="true" className="text-[11px] leading-none opacity-65">{item.code}</span>
+                  <span className="font-semibold leading-tight uppercase">{item.name}</span>
                 </button>
-              )
-            })}
-          </nav>
-
-          {/* RIGHT: ISOLATED CONTACT CTA */}
-          <div className="hidden lg:flex items-center">
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              onClick={() => handleNavClick('contact')}
-              className="group px-5 py-2 rounded-[12px] bg-[var(--ink)] text-[var(--paper-raised)] font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[var(--signal)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-all flex items-center gap-1.5 shadow-xs"
+              ))}
+            </nav>
+            <button
+              ref={menuButton}
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="lg:hidden flex items-center gap-3 h-11 text-sm font-semibold uppercase hover:text-[var(--signal)]"
+              aria-label="Toggle navigation menu"
+              aria-expanded={isMenuOpen}
+              aria-controls="shell-menu"
             >
-              Contact <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
-            </motion.button>
+              {isMenuOpen ? <X size={19} /> : <Menu size={19} />}
+              <span className="text-[var(--signal)] text-xs">{navItems.find(item => item.path === activeSection)?.code}</span>
+              {activeSection}
+            </button>
+            <button
+              onClick={() => handleNavClick('contact')}
+              aria-current={activeSection === 'contact' ? 'location' : undefined}
+              className="group flex h-[42px] w-[clamp(120px,10vw,132px)] shrink-0 items-center justify-between bg-[var(--ink)] px-4 font-semibold uppercase leading-tight text-white transition-colors hover:bg-[var(--signal)] aria-[current=location]:bg-[var(--signal)] [clip-path:polygon(0_0,calc(100%-0.7em)_0,100%_0.7em,100%_100%,0_100%)]"
+            >
+              Contact <ArrowUpRight size="1.2em" className="motion-safe:transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
           </div>
 
-          {/* MOBILE MENU TRIGGER (<1024px) */}
-          <button
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="lg:hidden text-[var(--ink)] hover:text-[var(--signal)] transition-colors p-1"
-            aria-label="Toggle Navigation Menu"
-          >
-            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          <AnimatePresence>
+            {isMenuOpen && (
+              <Motion.aside
+                id="shell-menu"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: reducedMotion ? 0 : 0.15 }}
+                className="lg:hidden absolute inset-x-0 top-full bg-[var(--paper)] max-h-[calc(100dvh-72px)] overflow-y-auto border-y border-[var(--line)]"
+              >
+                <nav aria-label="Mobile navigation" className="px-4 sm:px-6 py-2 divide-y divide-[var(--line)]">
+                  {sectionLinks.map(item => (
+                    <button
+                      key={item.path}
+                      onClick={() => handleNavClick(item.path)}
+                      aria-current={activeSection === item.path ? 'location' : undefined}
+                      className="flex items-center w-full gap-3 px-3 text-sm py-3 hover:text-[var(--signal)] aria-[current=location]:text-[var(--signal)] aria-[current=location]:bg-[var(--signal-soft)]"
+                    >
+                      <span className="text-[11px] tracking-wider text-[var(--signal)]">{item.code}</span>
+                      <span className="font-display font-semibold text-xl">{item.name}</span>
+                      <span aria-hidden="true" className="ml-auto text-xs opacity-70">~/{item.path}</span>
+                    </button>
+                  ))}
+                </nav>
+              </Motion.aside>
+            )}
+          </AnimatePresence>
+        </div>
+        <div className="masthead-info">
+          <a href={`mailto:${personalInfo.email}`}><Mail />{personalInfo.email}</a>
+          <span aria-hidden="true" className="hidden lg:block h-4 w-px bg-[var(--line)]" />
+          <span><MapPin />{personalInfo.location}</span>
+          <span aria-hidden="true" className="hidden lg:block h-4 w-px bg-[var(--line)]" />
+          <div className="flex items-center gap-4 xl:gap-6">
+            <a href={personalInfo.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub"><Github /></a>
+            <a href={personalInfo.linkedinUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin /></a>
+            <a href={personalInfo.resumeUrl} target="_blank" rel="noreferrer" aria-label="Résumé"><FileText /></a>
+          </div>
+          <span aria-hidden="true" className="hidden lg:block h-4 w-px bg-[var(--line)]" />
+          <small>© {new Date().getFullYear()} {personalInfo.wordmark} All Rights Reserved.</small>
         </div>
       </header>
 
       {/* MAIN CONTENT AREA */}
-      <main className="relative z-10 pt-24 min-h-[calc(100vh-100px)]">
+      <main className="relative z-10 pt-2 min-h-[calc(100vh-100px)]">
         {children}
       </main>
-
-      {/* REFINED MOBILE MENU DRAWER (<1024px) */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <>
-            {/* OVERLAY */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setIsMenuOpen(false)}
-              className="fixed inset-0 bg-[#101012]/40 z-[1000]"
-            />
-
-            {/* DRAWER PANEL */}
-            <motion.aside
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-              className="fixed right-0 top-0 h-full w-[85%] max-w-[360px] bg-[var(--paper-raised)] z-[1001] border-l border-[var(--line)] p-6 flex flex-col justify-between"
-            >
-              <div>
-                {/* DRAWER HEADER */}
-                <div className="flex justify-between items-center pb-5 mb-4 border-b border-[var(--line)]">
-                  <span className="font-display font-black text-xl text-[var(--ink)]">
-                    YP<span className="text-[var(--signal)]">.</span> DOSSIER
-                  </span>
-                  <button 
-                    onClick={() => setIsMenuOpen(false)}
-                    className="p-1 text-[var(--ink-soft)] hover:text-[var(--ink)]"
-                  >
-                    <X size={20} />
-                  </button>
-                </div>
-
-                {/* NAV LINKS STACK */}
-                <nav className="space-y-0 divide-y divide-[var(--line)] border-y border-[var(--line)]">
-                  {navItems.map((item) => {
-                    const isActive = activeSection === item.path
-                    return (
-                      <button
-                        key={item.path}
-                        onClick={() => handleNavClick(item.path)}
-                        className={`w-full text-left py-3.5 px-2 flex items-center justify-between transition-colors ${
-                          isActive 
-                            ? 'text-[var(--signal)] font-bold' 
-                            : 'text-[var(--ink)] hover:text-[var(--signal)]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="font-mono text-xs text-[var(--ink-soft)]">{item.code}</span>
-                          <span className="font-mono text-xs uppercase tracking-wider font-semibold">{item.name}</span>
-                        </div>
-                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[var(--signal)]" />}
-                      </button>
-                    )
-                  })}
-                </nav>
-              </div>
-
-              {/* DRAWER BOTTOM ACTION PINNED */}
-              <div className="pt-6 border-t border-[var(--line)]">
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                  onClick={() => handleNavClick('contact')}
-                  className="group w-full py-3 rounded-[12px] bg-[var(--ink)] text-[var(--paper-raised)] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[var(--signal)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-all flex items-center justify-center gap-2"
-                >
-                  Contact <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
-                </motion.button>
-              </div>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
 
       {/* FOOTER */}
       <footer className="max-w-7xl mx-auto px-6 md:px-12 py-12 text-center border-t border-[var(--line)] mt-24">

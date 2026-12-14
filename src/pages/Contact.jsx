@@ -48,7 +48,7 @@ const Contact = () => {
             Establish Connection
           </h1>
           <p className="text-sm font-medium text-[var(--ink-soft)] uppercase tracking-wider">
-            Secure line active. Available for software engineering roles, internships, and technical inquiries.
+            I'm a Full Stack Developer at Settings Infotech. Get in touch about web projects, collaborations, or technical questions.
           </p>
         </div>
       </section>
@@ -72,7 +72,7 @@ const Contact = () => {
                 Let's Build <br /> Together.
               </h3>
               <p className="text-sm text-[var(--ink-soft)] leading-relaxed">
-                Send a direct transmission for full-time opportunities, internship roles, or technical inquiries.
+                Tell me what you're building and where you need help, from React interfaces to APIs and databases.
               </p>
             </div>
 
@@ -183,7 +183,7 @@ const Contact = () => {
               <textarea 
                 name="message"
                 rows="4" 
-                placeholder="TELL ME ABOUT YOUR PROJECT OR INTERNSHIP ROLE..."
+                placeholder="TELL ME ABOUT YOUR PROJECT OR QUESTION..."
                 required
                 className="w-full bg-transparent border-b border-[var(--line)] py-3 font-mono text-xs font-bold uppercase text-[var(--ink)] focus:outline-none focus:border-[var(--signal)] transition-colors resize-none placeholder:text-[var(--line)]"
               />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { BrowserRouter as Router } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 
@@ -16,14 +16,27 @@ import Contact from './pages/Contact'
 
 const App = () => {
   const [isIntroActive, setIsIntroActive] = useState(() => {
-    return sessionStorage.getItem('hasSeenIntro') !== 'true'
+    try {
+      return localStorage.getItem('hasSeenIntro') !== 'true'
+    } catch {
+      return true
+    }
   })
+
+  const completeIntro = useCallback(() => {
+    try {
+      localStorage.setItem('hasSeenIntro', 'true')
+    } catch {
+      // The portfolio remains usable when browser storage is disabled.
+    }
+    setIsIntroActive(false)
+  }, [])
 
   return (
     <Router>
       <AnimatePresence mode="wait">
         {isIntroActive && (
-          <IntroLoader key="intro-loader" onComplete={() => setIsIntroActive(false)} />
+          <IntroLoader key="intro-loader" onComplete={completeIntro} />
         )}
       </AnimatePresence>
 

@@ -14,7 +14,8 @@ const TerminalWindow = ({
   lines = [],
   variant = "card",
   staggerDelay = 0,
-  ariaLabel
+  ariaLabel,
+  children
 }) => {
   const containerRef = useRef(null)
   const isInView = useInView(containerRef, { once: true, margin: "-50px" })
@@ -117,23 +118,18 @@ const TerminalWindow = ({
           const isCurrentLine = lineIdx === displayedLineCount
           const isPastLine = lineIdx < displayedLineCount
 
-          if (!isPastLine && !isCurrentLine) return null
-
           const lineText = typeof lineObj === 'string' ? lineObj : lineObj.text
           const lineType = typeof lineObj === 'object' ? lineObj.type : 'text'
-
-          // Slice character by character if currently typing line
-          const visibleContent = isPastLine 
-            ? lineText 
-            : lineText.slice(0, currentCharIndex)
+          // Keep the untyped text in flow so it wraps at the final width from frame one.
+          const visibleLength = isPastLine ? lineText.length : isCurrentLine ? currentCharIndex : 0
 
           return (
-            <div key={lineIdx} className="flex items-start gap-2 whitespace-pre-wrap font-mono">
+            <div key={lineIdx} className={`flex items-start gap-2 whitespace-pre-wrap font-mono ${lineIdx > displayedLineCount ? 'invisible' : ''}`}>
               {lineType === 'cmd' && (
                 <span className="text-[var(--signal)] font-bold shrink-0">$</span>
               )}
 
-              <span className={`flex-1 ${
+              <span className={`relative min-w-0 flex-1 [overflow-wrap:anywhere] ${
                 lineType === 'success' 
                   ? 'text-[#3ECF8E] font-semibold' 
                   : lineType === 'muted' 
@@ -142,24 +138,22 @@ const TerminalWindow = ({
                   ? 'text-[#E4E4E7]'
                   : 'text-[#E4E4E7]'
               }`}>
-                {visibleContent}
-                
-                {/* BLINKING CURSOR ON ACTIVE TYPING LINE */}
+                {lineText.slice(0, visibleLength)}
                 {isCurrentLine && !isTypingComplete && (
-                  <span className="inline-block w-2 h-3.5 bg-[var(--signal)] ml-0.5 animate-pulse align-middle" />
+                  <span aria-hidden="true" className="absolute mt-0.5 w-2 h-3.5 bg-[var(--signal)] animate-pulse" />
                 )}
+                {!isPastLine && <span className="invisible">{lineText.slice(visibleLength)}</span>}
               </span>
             </div>
           )
         })}
 
-        {/* IDLE CURSOR AFTER TYPING COMPLETE */}
-        {isTypingComplete && (
-          <div className="flex items-center gap-2 text-xs pt-1 font-mono">
-            <span className="text-[var(--signal)] font-bold">$</span>
-            <span className="inline-block w-2 h-3.5 bg-[var(--signal)] animate-[pulse_1s_infinite] align-middle" />
-          </div>
-        )}
+        {children}
+
+        <div aria-hidden="true" className={`flex items-center gap-2 text-xs pt-1 font-mono ${isTypingComplete ? '' : 'invisible'}`}>
+          <span className="text-[var(--signal)] font-bold">$</span>
+          <span className="inline-block w-2 h-3.5 bg-[var(--signal)] animate-[pulse_1s_infinite] align-middle" />
+        </div>
       </div>
     </motion.div>
   )

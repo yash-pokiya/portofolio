@@ -83,18 +83,18 @@
 
 ## 5. PROJECTS & CASE STUDIES (3 Major Systems)
 
-### 1. NestlyLiving
-- **Title:** NestlyLiving
-- **Category:** REAL ESTATE ECOSYSTEM
-- **Description:** A comprehensive platform for renting and buying properties with advanced filtering and seamless property management.
-- **Tech Stack:** `React`, `Node.js`, `Express.js`, `MongoDB`
-- **Live System Link:** `https://nestlyliving.vercel.app/`
-- **GitHub Repository:** `https://github.com/yash-pokiya`
-- **Image URL:** `https://res.cloudinary.com/dsncsvgfm/image/upload/v1777294104/Screenshot_2026-04-27_181734_lqfk3t.png`
+### 1. RoopRangita
+- **Title:** RoopRangita
+- **Category:** IMITATION JEWELLERY STORE
+- **Description:** A MERN jewellery store with Razorpay for online payments and Shadowfax 360 for delivery.
+- **Tech Stack:** MongoDB, Express.js, React, Node.js, Razorpay, Shadowfax 360
+- **Live System Link:** https://rooprangitaog.vercel.app/
+- **GitHub Profile:** https://github.com/yash-pokiya
+- **Screenshots:** /projects/rooprangita.jpg, /projects/rooprangita-mobile.jpg
 - **Case Study:**
-  - **Challenge:** Managing complex property filtering and search operations efficiently.
-  - **Logic:** Optimized MERN architecture with MongoDB indexed queries and Express controllers.
-  - **Results:** Sub-500ms search query response and 100% mobile responsiveness.
+  - **Challenge:** Connect jewellery browsing, checkout and delivery in one shopping experience.
+  - **Logic:** Built the storefront with React, Node.js, Express.js and MongoDB. Integrated Razorpay for payments and Shadowfax 360 for shipping.
+  - **Results:** Shoppers can browse collections, add pieces to their bag and pay online. The store manages deliveries through Shadowfax 360.
 
 ### 2. Caratior
 - **Title:** Caratior

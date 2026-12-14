@@ -82,10 +82,10 @@ The main page layout (configured in `src/App.jsx`) sections are stacked vertical
 ### C. Selected Architectures (`src/pages/Projects.jsx`)
 Features a custom card layout showcasing the primary project items:
 
-1. **NestlyLiving (Real Estate Ecosystem)**
-   - Tech: Next.js 14, Tailwind CSS, MongoDB
-   - Challenges: Complex query filtering logic
-   - Key results: Server components optimization, sub-500ms response.
+1. **RoopRangita (Imitation Jewellery Store)**
+   - Tech: MERN Stack, Razorpay, Shadowfax 360
+   - Challenges: Connect jewellery browsing, checkout and delivery in one shopping experience.
+   - Key results: Shoppers can browse collections, add pieces to their bag and pay online. The store manages deliveries through Shadowfax 360.
 2. **Caratior (Luxury Jewellery E-commerce)**
    - Tech: MERN Stack, Redux Toolkit, JWT
    - Challenges: Real-time price conversion & Redux store sync

@@ -75,7 +75,7 @@ const About = () => {
           </div>
         </motion.div>
 
-        {/* CURRENT FOCUS CARD */}
+        {/* CURRENT EXECUTION CARD */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -87,7 +87,7 @@ const About = () => {
             <div className="w-10 h-10 rounded-md border border-[var(--line)] flex items-center justify-center text-[var(--ink)]">
               <Brain size={18} />
             </div>
-            <span className="mono-label text-[var(--signal)]">CURRENT EXECUTION</span>
+            <span className="mono-label text-[var(--signal)]">CURRENT FOCUS</span>
           </div>
 
           <div className="my-8 space-y-2">

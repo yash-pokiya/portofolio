@@ -1,247 +1,110 @@
-import React, { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Check, ArrowUpRight } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { motion as Motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, Check } from 'lucide-react'
+import { personalInfo } from '../data/portfolioData'
 
-const loadingItems = [
-  "Loading Identity",
-  "Loading Experience",
-  "Loading Projects",
-  "Loading Skills",
-  "Loading Blog",
-  "Loading Contact"
-]
+const stages = ['Identity', 'Selected work', 'Experience', 'Ready']
+const DURATION = 3200
 
 const IntroLoader = ({ onComplete }) => {
-  const [scene, setScene] = useState(1) // Scenes 1 through 5
-  const [completedItems, setCompletedItems] = useState([])
+  const [progress, setProgress] = useState(0)
+  const reducedMotion = useReducedMotion()
 
-  // Skip functionality (Click, Keydown, Esc)
-  const handleSkip = () => {
-    sessionStorage.setItem('hasSeenIntro', 'true')
-    onComplete()
-  }
-
-  // Session check & Event listeners
   useEffect(() => {
-    if (sessionStorage.getItem('hasSeenIntro') === 'true') {
-      onComplete()
-      return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const start = performance.now()
+    const timer = window.setInterval(() => {
+      const next = Math.min((performance.now() - start) / DURATION, 1)
+      setProgress(next)
+      if (next === 1) {
+        window.clearInterval(timer)
+        onComplete()
+      }
+    }, 40)
+    const onKeyDown = event => {
+      if (event.key === 'Escape') onComplete()
     }
-
-    const handleKeyDown = (e) => {
-      handleSkip()
-    }
-    const handleClick = () => {
-      handleSkip()
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('click', handleClick)
-
+    window.addEventListener('keydown', onKeyDown)
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('click', handleClick)
+      window.clearInterval(timer)
+      window.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
     }
   }, [onComplete])
 
-  // Timeline Sequence Timer
-  useEffect(() => {
-    if (sessionStorage.getItem('hasSeenIntro') === 'true') return
-
-    // Scene 1 -> 2 (at 1.0s)
-    const t1 = setTimeout(() => setScene(2), 1000)
-
-    // Scene 2 -> 3 (at 2.2s)
-    const t2 = setTimeout(() => setScene(3), 2200)
-
-    // Scene 3 -> 4 (at 4.4s)
-    const t4 = setTimeout(() => setScene(4), 4400)
-
-    // Scene 4 -> 5 (at 5.8s)
-    const t5 = setTimeout(() => setScene(5), 5800)
-
-    // Morph finish (at 6.8s)
-    const t6 = setTimeout(() => {
-      sessionStorage.setItem('hasSeenIntro', 'true')
-      onComplete()
-    }, 6800)
-
-    return () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t4)
-      clearTimeout(t5)
-      clearTimeout(t6)
-    }
-  }, [onComplete])
-
-  // Progressive checkmark item reveal during Scene 3
-  useEffect(() => {
-    if (scene === 3) {
-      let idx = 0
-      const interval = setInterval(() => {
-        if (idx < loadingItems.length) {
-          const itemToComplete = loadingItems[idx]
-          setCompletedItems((prev) => [...prev, itemToComplete])
-          idx++
-        } else {
-          clearInterval(interval)
-        }
-      }, 250)
-
-      return () => clearInterval(interval)
-    }
-  }, [scene])
+  const currentStage = Math.min(Math.floor(progress * stages.length), stages.length - 1)
 
   return (
-    <motion.div
+    <Motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Welcome to Yash Pokiya’s portfolio"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.02, y: -15 }}
-      transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-      className="fixed inset-0 z-[9999] bg-[var(--paper)] text-[var(--ink)] font-body flex flex-col justify-between p-6 md:p-12 select-none cursor-pointer border-b border-[var(--line)] shadow-2xl overflow-hidden"
-      title="Click or press Esc to skip"
+      exit={{ opacity: 0, y: reducedMotion ? 0 : -12 }}
+      transition={{ duration: reducedMotion ? 0 : 0.3 }}
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-[var(--paper)] text-[var(--ink)] font-mono"
     >
-      {/* SUBTLE BLUEPRINT ENGINEERING GRID BACKGROUND */}
-      <div 
-        className="absolute inset-0 opacity-[0.04] pointer-events-none" 
-        style={{
-          backgroundImage: `radial-gradient(var(--ink) 1px, transparent 1px)`,
-          backgroundSize: `24px 24px`
-        }}
-      />
-
-      {/* TOP HEADER: BRAND SPEC & SKIP BUTTON */}
-      <div className="relative z-10 flex justify-between items-center pb-4 border-b border-[var(--line)] font-mono text-xs">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[var(--signal)] animate-pulse" />
-          <span className="font-bold tracking-widest text-[var(--ink)] uppercase">
-            SPECIFICATION // BLUEPRINT DOSSIER
-          </span>
-        </div>
-
-        {/* TOP-RIGHT SKIP BUTTON */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation()
-            handleSkip()
-          }}
-          className="group px-3 py-1 rounded-md border border-[var(--line)] bg-[var(--paper-raised)] hover:border-[var(--signal)] hover:text-[var(--signal)] transition-colors flex items-center gap-1.5"
-        >
-          <span>SKIP INTRO</span>
-          <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-[1px] group-hover:-translate-y-[1px]" />
-        </button>
-      </div>
-
-      {/* CENTER: 5-SCENE PROGRESSIVE DOSSIER CONTAINER */}
-      <div className="relative z-10 my-auto max-w-2xl w-full mx-auto min-h-[340px] flex flex-col justify-center">
-        
-        {/* BLUEPRINT SVG BORDER REVEAL (SCENE 1+) */}
-        <div className="instrument-card p-8 md:p-12 space-y-6 relative overflow-hidden bg-[var(--paper-raised)]">
-          
-          {/* SCENE 1: BLUEPRINT SVG LINE DRAWING */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex justify-between items-start pb-4 border-b border-[var(--line)]"
+      <div className="min-h-dvh flex flex-col px-6 py-6 sm:px-12 sm:py-8">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
+          <span className="font-display text-2xl font-black tracking-tight">YP<span className="text-[var(--signal)]">.</span></span>
+          <button
+            autoFocus
+            onClick={onComplete}
+            className="flex min-h-11 items-center gap-2 text-[11px] tracking-wider uppercase hover:text-[var(--signal)]"
           >
-            <div>
-              <span className="mono-label text-[var(--signal)] font-bold">
-                §00 // INITIALIZING DOSSIER
-              </span>
-              <h1 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-[var(--ink)] mt-1">
-                YASH POKIYA
-              </h1>
+            Skip intro <ArrowUpRight size={15} />
+          </button>
+        </div>
+
+        <div className="flex-1 flex flex-col items-center justify-center py-10">
+          <div className="w-full max-w-[620px]">
+            <div className="mb-7 flex items-center justify-between text-[10px] sm:text-xs uppercase tracking-[0.12em] text-[var(--ink-soft)]">
+              <span className="flex items-center gap-2"><span className="size-1.5 bg-[var(--signal)]" />Portfolio / 01</span>
+              <span>Surat, India</span>
             </div>
-            <span className="font-mono text-xs text-[var(--ink-soft)] font-bold">2026</span>
-          </motion.div>
-
-          {/* SCENE 2: STATUS & BORDER ANIMATION */}
-          <AnimatePresence mode="wait">
-            {scene >= 2 && scene < 4 && (
-              <motion.div
-                key="scene-2-3"
-                initial={{ opacity: 0, y: 6 }}
+            <div className="relative border-y border-[var(--line)] py-8 sm:py-12">
+              <span aria-hidden="true" className="absolute -top-px left-0 h-px w-16 bg-[var(--signal)]" />
+              <Motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3 }}
-                className="space-y-4 font-mono text-xs"
+                transition={{ duration: 0.55 }}
               >
-                <div className="flex items-center gap-2 text-[var(--ink-soft)]">
-                  <span className="w-1.5 h-1.5 bg-[var(--signal)] animate-pulse" />
-                  <span className="uppercase font-bold tracking-wider">
-                    {scene === 2 ? 'INITIALIZING PROFILE...' : 'COMPILING CORE SPECIFICATIONS:'}
-                  </span>
-                </div>
+                <p className="text-[var(--signal)] text-xs sm:text-sm mb-4 flex items-center gap-1">
+                  ~/portfolio<span aria-hidden="true" className="h-4 w-2 bg-[var(--signal)] motion-safe:animate-pulse" />
+                </p>
+                <h1 className="font-display text-[clamp(2.5rem,8vw,4.5rem)] font-black leading-none tracking-tight">{personalInfo.name}<span className="text-[var(--signal)]">.</span></h1>
+                <p className="mt-5 text-xs sm:text-sm text-[var(--ink-soft)]">{personalInfo.title} <span className="mx-1 text-[var(--line)]">/</span> MERN</p>
+              </Motion.div>
+              <span aria-hidden="true" className="absolute -bottom-px right-0 h-px w-16 bg-[var(--signal)]" />
+            </div>
 
-                {/* SCENE 3: PROGRESSIVE ENTRY TYPING WITH CHECKMARKS */}
-                {scene === 3 && (
-                  <div className="grid grid-cols-2 gap-2.5 pt-2">
-                    {loadingItems.map((item) => {
-                      const isCompleted = completedItems.includes(item)
-                      return (
-                        <div
-                          key={item}
-                          className={`p-2 rounded-md border flex items-center justify-between transition-colors ${
-                            isCompleted 
-                              ? 'border-[var(--signal)]/40 bg-[var(--signal-soft)]/50 text-[var(--ink)]' 
-                              : 'border-[var(--line)] bg-[var(--paper)] text-[var(--ink-soft)]'
-                          }`}
-                        >
-                          <span className="uppercase text-[11px] font-semibold">{item}</span>
-                          {isCompleted ? (
-                            <Check size={14} className="text-[var(--signal)] shrink-0" />
-                          ) : (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--line)] animate-ping shrink-0" />
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </motion.div>
-            )}
+            <div className="mt-7 flex justify-between items-end gap-4">
+              <div>
+                <p className="text-[10px] tracking-widest uppercase text-[var(--ink-soft)] mb-1">Initializing</p>
+                <p aria-hidden="true" className="text-sm">Preparing your visit<span className="text-[var(--signal)]">...</span></p>
+              </div>
+              <span aria-hidden="true" className="text-3xl sm:text-4xl font-light text-[var(--signal)] tabular-nums">{String(Math.floor(progress * 100)).padStart(2, '0')}<span className="text-xs ml-1">%</span></span>
+            </div>
+            <div role="progressbar" aria-label="Introduction progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(progress * 100)} className="h-[3px] bg-[var(--line)] mt-4 overflow-hidden">
+              <div className="h-full w-full bg-[var(--signal)] origin-left" style={{ transform: `scaleX(${progress})` }} />
+            </div>
+            <ol aria-hidden="true" className="grid grid-cols-4 gap-2 mt-5">
+              {stages.map((stage, index) => (
+                <li key={stage} className={`flex flex-col sm:flex-row items-start sm:items-center gap-1.5 text-[10px] sm:text-[11px] transition-colors ${index <= currentStage ? 'text-[var(--signal)]' : 'text-[var(--ink-soft)]'}`}>
+                  <span className="inline-flex size-4 items-center">{index < currentStage ? <Check size={13} /> : String(index + 1).padStart(2, '0')}</span>{stage}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
 
-            {/* SCENE 4 & 5: PROFILE CARD ASSEMBLY & MANIFESTO */}
-            {scene >= 4 && (
-              <motion.div
-                key="scene-4-5"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="space-y-6"
-              >
-                <div className="grid md:grid-cols-3 gap-3">
-                  <div className="p-3 rounded-md border border-[var(--line)] bg-[var(--paper)]">
-                    <span className="mono-label text-[var(--ink-soft)] block">ROLE</span>
-                    <span className="font-mono text-xs font-bold uppercase text-[var(--ink)]">Full Stack Developer</span>
-                  </div>
-                  <div className="p-3 rounded-md border border-[var(--line)] bg-[var(--paper)]">
-                    <span className="mono-label text-[var(--ink-soft)] block">LOCATION</span>
-                    <span className="font-mono text-xs font-bold uppercase text-[var(--ink)]">Surat, India</span>
-                  </div>
-                  <div className="p-3 rounded-md border border-[var(--line)] bg-[var(--paper)]">
-                    <span className="mono-label text-[var(--signal)] block">STATUS</span>
-                    <span className="font-mono text-xs font-bold uppercase text-[var(--signal)]">System Ready</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between font-mono text-xs text-[var(--ink-soft)]">
-                  <span>Crafting scalable software. Building digital experiences.</span>
-                  <span className="font-bold text-[var(--signal)] uppercase">PORTFOLIO READY &rarr;</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-5 text-[10px] uppercase tracking-wider text-[var(--ink-soft)]">
+          <span>Interfaces. APIs. Databases.</span>
+          <span>Esc to skip</span>
         </div>
       </div>
-
-      {/* BOTTOM FOOTER: SPECIFICATION TAG & ESC INSTRUCTION */}
-      <div className="relative z-10 flex justify-between items-center pt-4 border-t border-[var(--line)] text-[10px] text-[var(--ink-soft)] tracking-widest uppercase font-mono">
-        <span>SURAT, INDIA // INSTRUMENT PROTOCOL v2.0</span>
-        <span className="animate-pulse font-semibold text-[var(--ink)]">[ PRESS ESC OR CLICK TO SKIP ]</span>
-      </div>
-    </motion.div>
+    </Motion.div>
   )
 }
 

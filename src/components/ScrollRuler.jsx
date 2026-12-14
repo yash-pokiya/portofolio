@@ -20,7 +20,7 @@ const ScrollRuler = ({ activeSection, scrollToSection }) => {
   return (
     <>
       {/* MOBILE TOP PROGRESS BAR (< md) */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-[2px] bg-[var(--line)] z-[1000]">
+      <div className="md:hidden absolute bottom-0 inset-x-0 h-[2px] pointer-events-none z-[101]">
         <motion.div 
           className="h-full bg-[var(--signal)]" 
           style={{ scaleX: scrollYProgress, transformOrigin: '0%' }} 
